@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --border: #2a2a2a;
+    --border2: #333;
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --accent: #e8ff47;
+    --accent2: #b8cc1e;
+    --accent-dim: rgba(232,255,71,0.08);
+    --accent-border: rgba(232,255,71,0.25);
+    --font-mono: 'Space Mono', monospace;
+    --font-sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  header .ver {
+    font-size: 0.75rem;
+    color: var(--text3);
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+
+  .sound-toggle {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sound-icon {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .sound-icon.on  { border-color: var(--accent-border); color: var(--accent); }
+  .sound-icon.off { border-color: var(--border); color: var(--text3); opacity: 0.45; }
+  .sound-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+  }
+
+  .initials-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+  }
+
+  .cat-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+
+  .cat-btn {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 2px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cat-btn:hover { border-color: var(--accent-border); color: var(--text); }
+  .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0a;
+    font-weight: 700;
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.75rem;
+  }
+
+  .sub-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1.75rem;
+  }
+
+  .sub-btn {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sub-btn:hover { border-color: var(--border2); color: var(--text2); }
+  .sub-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .boxes {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .box { display: flex; flex-direction: column; gap: 10px; }
+
+  .box-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .box input[type="number"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    padding: 14px 14px;
+    font-family: var(--font-mono);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+  }
+  .box input[type="number"]::-webkit-outer-spin-button,
+  .box input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .box input[type="number"]:focus { border-color: var(--accent-border); }
+
+  /* ── Bigger output ── */
+  .output-field {
+    width: 100%;
+    min-height: 96px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    border-radius: 3px;
+    padding: 18px 16px;
+    font-family: var(--font-mono);
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.25;
+    word-break: break-all;
+    display: flex;
+    align-items: center;
+    transition: transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .output-field.pop {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 2px var(--accent-border);
+  }
+
+  .box select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 9px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: var(--text2);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+    transition: border-color 0.15s;
+  }
+  .box select:hover { border-color: var(--border2); color: var(--text); }
+  .box select:focus { border-color: var(--accent-border); color: var(--text); }
+
+  .swap-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    margin-top: 28px;
+    flex-shrink: 0;
+  }
+  .swap-btn:hover { border-color: var(--accent-border); color: var(--accent); transform: rotate(180deg); }
+
+  .formula-bar {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .formula-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+  .formula-text { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text2); }
+  .formula-text span { color: var(--accent); }
+
+  .highlight-bar {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .highlight-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+  .hl-btn {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    padding: 4px 10px;
+    border-radius: 2px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hl-btn:hover, .hl-btn.active { border-color: currentColor; }
+  .hl-yellow.active  { background: rgba(232,255,71,0.12); border-color: #e8ff47; color: #e8ff47; }
+  .hl-cyan.active    { background: rgba(0,220,200,0.10);  border-color: #00dcc8; color: #00dcc8; }
+  .hl-pink.active    { background: rgba(255,80,160,0.10); border-color: #ff50a0; color: #ff50a0; }
+  .hl-orange.active  { background: rgba(255,140,40,0.10); border-color: #ff8c28; color: #ff8c28; }
+  .hl-none.active    { background: var(--bg3); border-color: var(--border2); color: var(--text2); }
+
+  footer {
+    margin-top: 3rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  @media (max-width: 500px) {
+    .boxes { grid-template-columns: 1fr; }
+    .swap-btn { margin: 0 auto; transform: rotate(90deg); }
+    .swap-btn:hover { transform: rotate(270deg); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Unit Converter</h1>
+    <span class="ver">offline · v1.1</span>
+    <span class="initials-badge">M27</span>
+    <div class="sound-toggle" onclick="toggleSound()" title="Toggle sound">
+      <div class="sound-icon on" id="soundIcon">♪</div>
+      <span class="sound-label" id="soundLabel">SOUND ON</span>
+    </div>
+  </header>
+
+  <div class="cat-bar" id="catBar"></div>
+
+  <div class="card">
+    <div class="sub-bar" id="subBar"></div>
+
+    <div class="boxes">
+      <div class="box">
+        <div class="box-label">Input</div>
+        <input type="number" id="inputVal" placeholder="0" oninput="convert(true)">
+        <select id="fromUnit" onchange="onUnitChange()"></select>
+      </div>
+
+      <button class="swap-btn" onclick="swapUnits()" title="Swap units">⇄</button>
+
+      <div class="box">
+        <div class="box-label">Result</div>
+        <div class="output-field" id="outputVal">—</div>
+        <select id="toUnit" onchange="onUnitChange()"></select>
+      </div>
+    </div>
+
+    <div class="formula-bar">
+      <div class="formula-label">Rate</div>
+      <div class="formula-text" id="formula">—</div>
+    </div>
+
+    <div class="highlight-bar">
+      <div class="highlight-label">Highlight</div>
+      <button class="hl-btn hl-yellow active" onclick="setHighlight('yellow','#e8ff47')">Yellow</button>
+      <button class="hl-btn hl-cyan"   onclick="setHighlight('cyan','#00dcc8')">Cyan</button>
+      <button class="hl-btn hl-pink"   onclick="setHighlight('pink','#ff50a0')">Pink</button>
+      <button class="hl-btn hl-orange" onclick="setHighlight('orange','#ff8c28')">Orange</button>
+      <button class="hl-btn hl-none"   onclick="setHighlight('none','#888')">None</button>
+    </div>
+  </div>
+
+  <footer>open offline · no internet required · all conversions done locally</footer>
+</div>
+
+<script>
+/* ── Web Audio sound engine (no files needed, works offline) ─────────── */
+let audioCtx = null;
+let soundOn = true;
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, vol, attack, decay) {
+  if (!soundOn) return;
+  try {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + attack + decay);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + attack + decay + 0.02);
+  } catch(e) {}
+}
+
+/* soft tick on each keystroke */
+function soundTick()   { playTone(900, 'sine', 0.05, 0.004, 0.055); }
+
+/* two-note chime when result appears */
+function soundResult() {
+  playTone(1047, 'sine', 0.10, 0.008, 0.18);
+  setTimeout(() => playTone(1319, 'sine', 0.07, 0.008, 0.14), 70);
+}
+
+/* soft click for category / sub switches */
+function soundClick()  { playTone(440, 'triangle', 0.06, 0.005, 0.07); }
+
+/* rising whoosh for swap */
+function soundSwap() {
+  if (!soundOn) return;
+  try {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(260, ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(780, ctx.currentTime + 0.13);
+    gain.gain.setValueAtTime(0.09, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.2);
+  } catch(e) {}
+}
+
+/* tiny pop for highlight switch */
+function soundPop() { playTone(660, 'square', 0.035, 0.003, 0.045); }
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("soundIcon").className = "sound-icon " + (soundOn ? "on" : "off");
+  document.getElementById("soundIcon").textContent = soundOn ? "♪" : "♩";
+  document.getElementById("soundLabel").textContent = soundOn ? "SOUND ON" : "SOUND OFF";
+  if (soundOn) soundClick();
+}
+
+/* ── Data ─────────────────────────────────────────────────────────────── */
+const data = {
+  "Maths": {
+    "Length": {
+      units: ["Metre","Kilometre","Centimetre","Millimetre","Mile","Yard","Foot","Inch","Nautical mile","Light year","Micrometre","Nanometre"],
+      toBase: [1,1000,0.01,0.001,1609.344,0.9144,0.3048,0.0254,1852,9.461e15,1e-6,1e-9]
+    },
+    "Area": {
+      units: ["Sq metre","Sq kilometre","Sq centimetre","Sq millimetre","Sq mile","Sq yard","Sq foot","Sq inch","Hectare","Acre","Sq foot","Sq furlong"],
+      toBase: [1,1e6,0.0001,1e-6,2589988,0.836127,0.092903,6.4516e-4,10000,4046.86,0.092903,40468.6]
+    }
+  },
+  "Computer": {
+    "Data": {
+      units: ["Bit","Byte","Kilobyte","Megabyte","Gigabyte","Terabyte","Petabyte","Kibibyte","Mebibyte","Gibibyte","Tebibyte","Nibble"],
+      toBase: [1,8,8000,8e6,8e9,8e12,8e15,8192,8388608,8589934592,8796093022208,4]
+    }
+  },
+  "Cooking": {
+    "Volume": {
+      units: ["Litre","Millilitre","Cubic metre","US gallon","US quart","US pint","US cup","US fl oz","Tablespoon (US)","Teaspoon (US)","Imperial gallon","Imperial pint"],
+      toBase: [1,0.001,1000,3.78541,0.946353,0.473176,0.236588,0.0295735,0.0147868,0.00492892,4.54609,0.568261]
+    },
+    "Weight": {
+      units: ["Kilogram","Gram","Milligram","Pound","Ounce","Stone","US ton","Metric ton","Microgram","Troy ounce","Carat","Grain"],
+      toBase: [1,0.001,1e-6,0.453592,0.0283495,6.35029,907.185,1000,1e-9,0.0311035,0.0002,6.47989e-5]
+    }
+  },
+  "Physics": {
+    "Mass": {
+      units: ["Kilogram","Gram","Milligram","Pound","Ounce","Stone","Metric ton","US ton","Atomic mass unit","Slug","Earth mass","Solar mass"],
+      toBase: [1,0.001,1e-6,0.453592,0.0283495,6.35029,1000,907.185,1.66054e-27,14.5939,5.972e24,1.989e30]
+    },
+    "Force": {
+      units: ["Newton","Kilonewton","Pound-force","Dyne","Kgf","Poundal","Millinewton","Meganewton","Ounce-force","Kip","Ton-force","Sthène"],
+      toBase: [1,1000,4.44822,1e-5,9.80665,0.138255,0.001,1e6,0.278014,4448.22,8896.44,1000]
+    },
+    "Temperature": {
+      units: ["Celsius","Fahrenheit","Kelvin","Rankine"],
+      toBase: null
+    },
+    "Speed": {
+      units: ["m/s","km/h","mph","knot","ft/s","Mach","cm/s","mm/s","ft/min","Speed of light"],
+      toBase: [1,0.277778,0.44704,0.514444,0.3048,340.29,0.01,0.001,0.00508,299792458]
+    }
+  }
+};
+
+let curCat = "Maths", curSub = "Length";
+
+function tempConvert(val, fi, ti) {
+  const names = data[curCat][curSub].units;
+  const f = names[fi].toLowerCase(), t = names[ti].toLowerCase();
+  let c;
+  if (f==="celsius") c=val;
+  else if (f==="fahrenheit") c=(val-32)*5/9;
+  else if (f==="kelvin") c=val-273.15;
+  else if (f==="rankine") c=(val-491.67)*5/9;
+  if (t==="celsius") return c;
+  if (t==="fahrenheit") return c*9/5+32;
+  if (t==="kelvin") return c+273.15;
+  if (t==="rankine") return (c+273.15)*9/5;
+}
+
+function fmt(n) {
+  if (isNaN(n)) return "—";
+  if (Math.abs(n) >= 1e12 || (Math.abs(n) < 1e-6 && n !== 0)) return n.toExponential(4);
+  return parseFloat(n.toPrecision(8)).toLocaleString("en-US", {maximumSignificantDigits: 8});
+}
+
+function popOutput() {
+  const el = document.getElementById("outputVal");
+  el.classList.remove("pop");
+  void el.offsetWidth;
+  el.classList.add("pop");
+  setTimeout(() => el.classList.remove("pop"), 160);
+}
+
+function convert(withSound) {
+  const val = parseFloat(document.getElementById("inputVal").value);
+  const fi = parseInt(document.getElementById("fromUnit").value);
+  const ti = parseInt(document.getElementById("toUnit").value);
+  const out = document.getElementById("outputVal");
+  const formulaEl = document.getElementById("formula");
+  const sub = data[curCat][curSub];
+
+  if (isNaN(val)) { out.textContent = "—"; formulaEl.innerHTML = "—"; return; }
+
+  let result;
+  if (!sub.toBase) {
+    result = tempConvert(val, fi, ti);
+    formulaEl.innerHTML = sub.units[fi] + " → " + sub.units[ti];
+  } else {
+    const base = val * sub.toBase[fi];
+    result = base / sub.toBase[ti];
+    const ratio = sub.toBase[fi] / sub.toBase[ti];
+    const ratioFmt = (ratio >= 1e9 || ratio < 1e-5) ? ratio.toExponential(4) : parseFloat(ratio.toPrecision(6)).toLocaleString();
+    formulaEl.innerHTML = `1 ${sub.units[fi]} = <span>${ratioFmt}</span> ${sub.units[ti]}`;
+  }
+  out.textContent = fmt(result);
+  if (withSound) { soundTick(); soundResult(); popOutput(); }
+}
+
+function onUnitChange() { soundClick(); convert(false); soundResult(); popOutput(); }
+
+function swapUnits() {
+  soundSwap();
+  const f = document.getElementById("fromUnit");
+  const t = document.getElementById("toUnit");
+  const tmp = f.value; f.value = t.value; t.value = tmp;
+  convert(false); popOutput();
+}
+
+function populateCats() {
+  const bar = document.getElementById("catBar");
+  bar.innerHTML = "";
+  Object.keys(data).forEach(cat => {
+    const b = document.createElement("button");
+    b.className = "cat-btn" + (cat===curCat ? " active" : "");
+    b.textContent = cat;
+    b.onclick = () => { soundClick(); curCat = cat; curSub = Object.keys(data[cat])[0]; build(); };
+    bar.appendChild(b);
+  });
+}
+
+function populateSubs() {
+  const bar = document.getElementById("subBar");
+  bar.innerHTML = "";
+  Object.keys(data[curCat]).forEach(sub => {
+    const b = document.createElement("button");
+    b.className = "sub-btn" + (sub===curSub ? " active" : "");
+    b.textContent = sub;
+    b.onclick = () => { soundClick(); curSub = sub; build(); };
+    bar.appendChild(b);
+  });
+}
+
+function populateUnits() {
+  const units = data[curCat][curSub].units;
+  ["fromUnit","toUnit"].forEach((id, i) => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = "";
+    units.forEach((u, j) => {
+      const o = document.createElement("option");
+      o.value = j; o.textContent = u;
+      sel.appendChild(o);
+    });
+    sel.value = i === 1 ? 1 : 0;
+  });
+}
+
+function setHighlight(name, color) {
+  soundPop();
+  document.querySelectorAll(".hl-btn").forEach(b => b.classList.remove("active"));
+  document.querySelector(".hl-" + name).classList.add("active");
+  const root = document.documentElement;
+  if (name === "none") {
+    root.style.setProperty("--accent", "#888");
+    root.style.setProperty("--accent2", "#666");
+    root.style.setProperty("--accent-dim", "rgba(136,136,136,0.07)");
+    root.style.setProperty("--accent-border", "rgba(136,136,136,0.2)");
+  } else {
+    const dimMap = { yellow:"rgba(232,255,71,0.08)", cyan:"rgba(0,220,200,0.10)", pink:"rgba(255,80,160,0.10)", orange:"rgba(255,140,40,0.10)" };
+    const darkMap = { yellow:"#b8cc1e", cyan:"#00a898", pink:"#cc3080", orange:"#cc6a10" };
+    root.style.setProperty("--accent", color);
+    root.style.setProperty("--accent2", darkMap[name]);
+    root.style.setProperty("--accent-dim", dimMap[name]);
+    root.style.setProperty("--accent-border", color + "55");
+  }
+}
+
+function build() {
+  populateCats(); populateSubs(); populateUnits(); convert(false);
+}
+
+build();
+</script>
+</body>
+</html>
